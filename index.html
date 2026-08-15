@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Sentiment Analytics — Shopee Reviews</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+    <div>
+      <span class="brand-title">Sentiment Analytics</span>
+      <span class="brand-sub">Shopee Reviews</span>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-section="dashboard">
+      <i class="fa-solid fa-table-cells-large"></i><span>Dashboard</span>
+    </a>
+    <a href="#" class="nav-item" data-section="perbandingan">
+      <i class="fa-solid fa-chart-simple"></i><span>Perbandingan Model</span>
+    </a>
+    <a href="#" class="nav-item" data-section="visualisasi">
+      <i class="fa-solid fa-chart-pie"></i><span>Visualisasi Data</span>
+    </a>
+    <a href="#" class="nav-item" data-section="data-ulasan">
+      <i class="fa-solid fa-table"></i><span>Data Ulasan</span>
+    </a>
+    <a href="#" class="nav-item" data-section="tentang">
+      <i class="fa-solid fa-circle-info"></i><span>Tentang Penelitian</span>
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="model-status-title"><span class="model-status-dot"></span>Model Status</div>
+    <div class="model-status-sub" id="sidebarStatusSub">Memuat status model…</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-wrapper" id="mainWrapper">
+  <header class="topbar">
+    <button class="sidebar-toggle" id="sidebarToggle"><i class="fa-solid fa-bars"></i></button>
+    <div class="topbar-left">
+      <h1 class="topbar-title" id="pageTitle">Dashboard Overview</h1>
+      <p class="topbar-sub" id="pageSub">Ringkasan performa model &amp; statistik sentimen</p>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="globalSearch" placeholder="Cari..."/>
+      </div>
+      <div class="avatar-wrap">
+        <button class="topbar-icon-btn" id="bellBtn"><i class="fa-solid fa-bell"></i><span class="dot"></span></button>
+        <div class="avatar-dropdown" id="notifDropdown" style="width:290px">
+          <div class="avatar-dropdown-user" style="border-bottom:none;margin-bottom:0;display:flex;align-items:center;justify-content:space-between">
+            <span class="avatar-dropdown-name">Notifikasi</span>
+          </div>
+          <div id="notifList" style="max-height:280px;overflow-y:auto"></div>
+        </div>
+      </div>
+      <div class="avatar-wrap">
+        <div class="avatar-circle" id="avatarBtn">{{ (username or 'SA')[:2]|upper }}</div>
+        <div class="avatar-dropdown" id="avatarDropdown">
+          <div class="avatar-dropdown-user">
+            <div class="avatar-dropdown-name">{{ username }}</div>
+            <div class="avatar-dropdown-role">Administrator</div>
+          </div>
+          <button class="avatar-dropdown-item" id="openAccountModalBtn"><i class="fa-solid fa-key"></i>Ganti Password</button>
+          <button class="avatar-dropdown-item" id="openUploadModalBtn2"><i class="fa-solid fa-cloud-arrow-up"></i>Upload Dataset</button>
+          <a class="avatar-dropdown-item danger" href="{{ url_for('logout') }}"><i class="fa-solid fa-right-from-bracket"></i>Logout</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="content-area">
+
+    <!-- ══════════════════ DASHBOARD ══════════════════ -->
+    <section id="section-dashboard" class="page-section active">
+
+      <div class="hero-banner">
+        <div class="hero-title">Analisis Sentimen Ulasan Shopee</div>
+        <div class="hero-desc">Perbandingan performa algoritma Naive Bayes dan Support Vector Machine dalam mengklasifikasikan sentimen ulasan pengguna</div>
+      </div>
+
+      <div class="row g-3 mb-3" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+        <div class="stat-card">
+          <div class="stat-top">
+            <div><div class="stat-label-top">Total Ulasan</div><div class="stat-value-big" id="db-total">—</div></div>
+            <div class="stat-icon-box ic-blue"><i class="fa-solid fa-database"></i></div>
+          </div>
+          <div class="stat-foot up"><i class="fa-solid fa-arrow-trend-up"></i>Dataset siap pakai</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top">
+            <div><div class="stat-label-top">Akurasi Naive Bayes</div><div class="stat-value-big" id="db-nb-acc">—</div></div>
+            <div class="stat-icon-box ic-teal"><i class="fa-solid fa-bullseye"></i></div>
+          </div>
+          <div class="stat-foot info"><i class="fa-solid fa-bolt"></i>Cepat &amp; Efisien</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top">
+            <div><div class="stat-label-top">Akurasi SVM</div><div class="stat-value-big" id="db-svm-acc">—</div></div>
+            <div class="stat-icon-box ic-blue"><i class="fa-solid fa-bullseye"></i></div>
+          </div>
+          <div class="stat-foot up"><i class="fa-solid fa-arrow-trend-up"></i><span id="db-diff">—</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top">
+            <div><div class="stat-label-top">Model Terbaik</div><div class="stat-value-big" id="db-best">—</div></div>
+            <div class="stat-icon-box ic-amber"><i class="fa-solid fa-award"></i></div>
+          </div>
+          <div class="stat-foot gold"><i class="fa-solid fa-medal"></i>Performa Tertinggi</div>
+        </div>
+      </div>
+
+      <div class="dash-card mb-3">
+        <div class="card-header-custom">
+          <div class="card-title-row"><i class="fa-solid fa-chart-column"></i>Perbandingan Metrik Evaluasi</div>
+          <div class="card-subtitle">NB vs SVM</div>
+        </div>
+        <div class="card-body-pad">
+          <canvas id="chartMetricBar" height="90"></canvas>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3" style="display:grid;grid-template-columns:1fr 1.4fr;gap:16px">
+        <div class="dash-card">
+          <div class="card-header-custom">
+            <div class="card-title-row"><i class="fa-solid fa-chart-pie"></i>Distribusi Sentimen</div>
+            <div class="card-subtitle">Data training</div>
+          </div>
+          <div class="card-body-pad"><canvas id="chartDonut" height="220"></canvas></div>
+        </div>
+        <div class="dash-card">
+          <div class="card-header-custom">
+            <div class="card-title-row"><i class="fa-solid fa-chart-line"></i>Tren Sentimen Ulasan Per Bulan</div>
+            <div class="card-subtitle" id="db-periode">Periode —</div>
+          </div>
+          <div class="card-body-pad"><canvas id="chartTrend" height="200"></canvas></div>
+        </div>
+      </div>
+
+      <div class="row g-3" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="algo-card nb">
+          <div class="algo-head">
+            <div class="algo-ico nb"><i class="fa-solid fa-microchip"></i></div>
+            <div><div class="algo-name">Naive Bayes</div><div class="algo-sub">Model probabilistik berbasis teorema Bayes</div></div>
+          </div>
+          <div class="algo-desc">Unggul dalam kecepatan training dan efisiensi komputasi, cocok untuk dataset besar dengan sumber daya terbatas.</div>
+          <span class="model-pill nb" style="margin-right:6px">Cepat</span>
+          <span class="model-pill nb">Sederhana</span>
+        </div>
+        <div class="algo-card svm">
+          <div class="algo-head">
+            <div class="algo-ico svm"><i class="fa-solid fa-diagram-project"></i></div>
+            <div><div class="algo-name">Support Vector Machine</div><div class="algo-sub">Mencari hyperplane optimal antar kelas</div></div>
+          </div>
+          <div class="algo-desc">Memberikan akurasi lebih tinggi pada data berdimensi tinggi seperti representasi TF-IDF dari teks ulasan.</div>
+          <span class="model-pill svm" style="margin-right:6px">Akurat</span>
+          <span class="model-pill svm">Robust</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════ PERBANDINGAN MODEL ══════════════════ -->
+    <section id="section-perbandingan" class="page-section">
+
+      <div class="row g-3 mb-3" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="model-summary-card nb">
+          <div class="model-summary-head">
+            <div class="model-summary-title">Naive Bayes</div>
+            <span class="model-pill nb">NB</span>
+          </div>
+          <div class="metric-grid-2x2">
+            <div class="metric-item"><div class="m-label">Accuracy</div><div class="m-value nb" id="cmp-nb-acc">—</div></div>
+            <div class="metric-item"><div class="m-label">Precision</div><div class="m-value nb" id="cmp-nb-prec">—</div></div>
+            <div class="metric-item"><div class="m-label">Recall</div><div class="m-value nb" id="cmp-nb-rec">—</div></div>
+            <div class="metric-item"><div class="m-label">F1-Score</div><div class="m-value nb" id="cmp-nb-f1">—</div></div>
+          </div>
+        </div>
+        <div class="model-summary-card svm">
+          <div class="model-summary-head">
+            <div class="model-summary-title">Support Vector Machine</div>
+            <span class="model-pill svm">SVM</span>
+          </div>
+          <div class="metric-grid-2x2">
+            <div class="metric-item"><div class="m-label">Accuracy</div><div class="m-value svm" id="cmp-svm-acc">—</div></div>
+            <div class="metric-item"><div class="m-label">Precision</div><div class="m-value svm" id="cmp-svm-prec">—</div></div>
+            <div class="metric-item"><div class="m-label">Recall</div><div class="m-value svm" id="cmp-svm-rec">—</div></div>
+            <div class="metric-item"><div class="m-label">F1-Score</div><div class="m-value svm" id="cmp-svm-f1">—</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-card mb-3">
+        <div class="card-header-custom">
+          <div class="card-title-row"><i class="fa-solid fa-chart-column"></i>Perbandingan Metrik (Bar Chart)</div>
+          <div class="card-subtitle">Evaluasi klasifikasi pada data testing</div>
+        </div>
+        <div class="card-body-pad"><canvas id="chartCompareBar" height="90"></canvas></div>
+      </div>
+
+      <div class="dash-card mb-3">
+        <div class="card-header-custom">
+          <div class="card-title-row"><i class="fa-solid fa-chart-area"></i>Radar Chart Performa</div>
+          <div class="card-subtitle">Perbandingan multi-dimensi</div>
+        </div>
+        <div class="card-body-pad" style="max-width:520px;margin:0 auto"><canvas id="chartRadar"></canvas></div>
+      </div>
+
+      <div class="row g-3 mb-3" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="dash-card">
+          <div class="card-header-custom">
+            <div class="card-title-row"><i class="fa-solid fa-table-cells"></i>Confusion Matrix - Naive Bayes</div>
+          </div>
+          <div class="card-body-pad confusion-wrap">
+            <table class="confusion-table">
+              <tr><th></th><th>Prediksi Positif</th><th>Prediksi Negatif</th></tr>
+              <tr><td class="row-label">Aktual Positif</td><td class="cm-cell diag" id="cm-nb-pp">—</td><td class="cm-cell off" id="cm-nb-pn">—</td></tr>
+              <tr><td class="row-label">Aktual Negatif</td><td class="cm-cell off" id="cm-nb-np">—</td><td class="cm-cell diag" id="cm-nb-nn">—</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="dash-card">
+          <div class="card-header-custom">
+            <div class="card-title-row"><i class="fa-solid fa-table-cells"></i>Confusion Matrix - SVM</div>
+          </div>
+          <div class="card-body-pad confusion-wrap">
+            <table class="confusion-table">
+              <tr><th></th><th>Prediksi Positif</th><th>Prediksi Negatif</th></tr>
+              <tr><td class="row-label">Aktual Positif</td><td class="cm-cell diag" id="cm-svm-pp">—</td><td class="cm-cell off" id="cm-svm-pn">—</td></tr>
+              <tr><td class="row-label">Aktual Negatif</td><td class="cm-cell off" id="cm-svm-np">—</td><td class="cm-cell diag" id="cm-svm-nn">—</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-card">
+        <div class="card-header-custom">
+          <div class="card-title-row"><i class="fa-solid fa-list-check"></i>Kesimpulan Perbandingan</div>
+        </div>
+        <div class="card-body-pad conclusion-grid" id="conclusionGrid">
+          <div class="conclusion-item">
+            <div class="conclusion-ico ok"><i class="fa-solid fa-check"></i></div>
+            <div><div class="conclusion-title">SVM Unggul dalam Akurasi</div>
+              <div class="conclusion-desc" id="conc-1">Memuat…</div></div>
+          </div>
+          <div class="conclusion-item">
+            <div class="conclusion-ico ok"><i class="fa-solid fa-check"></i></div>
+            <div><div class="conclusion-title">NB Lebih Cepat</div>
+              <div class="conclusion-desc">Training time NB jauh lebih singkat, cocok untuk implementasi real-time.</div></div>
+          </div>
+          <div class="conclusion-item">
+            <div class="conclusion-ico ok"><i class="fa-solid fa-check"></i></div>
+            <div><div class="conclusion-title">SVM Lebih Konsisten</div>
+              <div class="conclusion-desc" id="conc-2">Memuat…</div></div>
+          </div>
+          <div class="conclusion-item">
+            <div class="conclusion-ico warn"><i class="fa-solid fa-xmark"></i></div>
+            <div><div class="conclusion-title">Trade-off Resource</div>
+              <div class="conclusion-desc">SVM membutuhkan resource komputasi lebih besar terutama pada dataset besar.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════ VISUALISASI DATA ══════════════════ -->
+    <section id="section-visualisasi" class="page-section">
+
+      <div class="dash-card mb-3">
+        <div class="card-header-custom">
+          <div class="card-title-row"><i class="fa-solid fa-chart-pie"></i>Distribusi Sentimen</div>
+          <div class="card-subtitle">Proporsi label sentimen pada dataset</div>
+        </div>
+        <div class="card-body-pad" style="max-width:340px;margin:0 auto"><canvas id="chartVisDonut"></canvas></div>
+      </div>
+
+      <div class="dash-card mb-3">
+        <div class="card-header-custom">
+          <div class="card-title-row"><i class="fa-solid fa-chart-simple"></i>Distribusi Sentimen (Bar)</div>
+          <div class="card-subtitle">Jumlah ulasan per kategori</div>
+        </div>
+        <div class="card-body-pad"><canvas id="chartVisBar" height="120"></canvas></div>
+      </div>
+
+      <div class="dash-card mb-3">
+        <div class="card-header-custom">
+          <div class="card-title-row"><i class="fa-solid fa-chart-area"></i>Tren Sentimen (Area Chart)</div>
+          <div class="card-subtitle">Perkembangan jumlah ulasan per sentimen</div>
+        </div>
+        <div class="card-body-pad"><canvas id="chartVisArea" height="140"></canvas></div>
+      </div>
+
+      <div class="row g-3" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="dash-card">
+          <div class="card-header-custom">
+            <div class="card-title-row"><i class="fa-solid fa-face-smile"></i>Top Kata - Ulasan Positif</div>
+            <div class="card-subtitle">Kata paling sering muncul</div>
+          </div>
+          <div class="card-body-pad">
+            <div class="wordcloud-box" id="wc-positif-cloud"></div>
+            <div class="wc-bars" id="wc-positif-bars"></div>
+          </div>
+        </div>
+        <div class="dash-card">
+          <div class="card-header-custom">
+            <div class="card-title-row"><i class="fa-solid fa-face-frown"></i>Top Kata - Ulasan Negatif</div>
+            <div class="card-subtitle">Kata paling sering muncul</div>
+          </div>
+          <div class="card-body-pad">
+            <div class="wordcloud-box" id="wc-negatif-cloud"></div>
+            <div class="wc-bars" id="wc-negatif-bars"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════ DATA ULASAN ══════════════════ -->
+    <section id="section-data-ulasan" class="page-section">
+
+      <div class="dash-card mb-3">
+        <div class="card-header-custom">
+          <div class="card-title-row"><i class="fa-solid fa-wand-magic-sparkles"></i>Analisis Sentimen Teks</div>
+          <div class="card-subtitle">Coba prediksi sentimen ulasan baru menggunakan model NB &amp; SVM</div>
+        </div>
+        <div class="card-body-pad">
+          <textarea id="predictInput" class="login-input" rows="3"
+            style="resize:vertical;font-family:'Plus Jakarta Sans',sans-serif"
+            placeholder="Tulis atau tempel ulasan di sini, contoh: Barang cepat sampai dan sesuai deskripsi, mantap!"></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:10px">
+            <span style="font-size:12px;color:var(--muted)" id="predictHint">Minimal 3 karakter</span>
+            <button class="btn-analyze" id="predictBtn"><i class="fa-solid fa-magnifying-glass-chart me-2"></i>Analisis Sekarang</button>
+          </div>
+          <div id="predictResultBox" class="d-none" style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div class="model-summary-card nb" style="padding:16px">
+              <div class="model-summary-head" style="margin-bottom:10px">
+                <span style="font-size:13.5px;font-weight:800">Naive Bayes</span>
+                <span class="model-pill nb">NB</span>
+              </div>
+              <div id="predictNbLabel" style="font-size:20px;font-weight:800;margin-bottom:6px">—</div>
+              <div class="acc-progress"><div class="progress-bar bg-teal" id="predictNbBar" style="width:0%;height:100%"></div></div>
+              <div style="font-size:12px;color:var(--muted);margin-top:6px">Confidence: <strong id="predictNbConf">—</strong></div>
+            </div>
+            <div class="model-summary-card svm" style="padding:16px">
+              <div class="model-summary-head" style="margin-bottom:10px">
+                <span style="font-size:13.5px;font-weight:800">Support Vector Machine</span>
+                <span class="model-pill svm">SVM</span>
+              </div>
+              <div id="predictSvmLabel" style="font-size:20px;font-weight:800;margin-bottom:6px">—</div>
+              <div class="acc-progress"><div class="progress-bar bg-indigo" id="predictSvmBar" style="width:0%;height:100%"></div></div>
+              <div style="font-size:12px;color:var(--muted);margin-top:6px">Confidence: <strong id="predictSvmConf">—</strong></div>
+            </div>
+          </div>
+          <div id="predictError" class="d-none pw-alert pw-alert-error" style="margin-top:14px"></div>
+        </div>
+      </div>
+
+      <div class="summary-mini-cards">
+        <div class="mini-card"><div class="mc-label">Total Sample Ulasan</div><div class="mc-value" id="du-total">—</div></div>
+        <div class="mini-card"><div class="mc-label">NB Prediksi Benar</div><div class="mc-value text-teal" id="du-nb-correct">—</div></div>
+        <div class="mini-card"><div class="mc-label">SVM Prediksi Benar</div><div class="mc-value text-indigo" id="du-svm-correct">—</div></div>
+      </div>
+
+      <div class="preview-toolbar">
+        <div class="preview-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="du-search" placeholder="Cari ulasan..."/>
+        </div>
+        <div class="filter-pill-group" id="du-filter-group">
+          <button class="filter-pill active" data-filter="all">Semua</button>
+          <button class="filter-pill" data-filter="positif">Positif</button>
+          <button class="filter-pill" data-filter="negatif">Negatif</button>
+        </div>
+        <button class="btn-analyze" id="openUploadModalBtn"><i class="fa-solid fa-cloud-arrow-up me-2"></i>Upload Dataset</button>
+      </div>
+
+      <div class="review-table-wrap">
+        <table class="review-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Ulasan</th><th>Aktual</th><th>NB</th><th>SVM</th>
+            </tr>
+          </thead>
+          <tbody id="du-tbody">
+            <tr><td colspan="5" style="text-align:center;padding:30px;color:var(--muted)">Memuat data…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="preview-footer">
+        <div class="preview-info" id="du-info">—</div>
+        <div class="preview-pagination">
+          <button class="pg-btn" id="du-prev"><i class="fa-solid fa-chevron-left"></i></button>
+          <span class="pg-label" id="du-page-label">1 / 1</span>
+          <button class="pg-btn" id="du-next"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════ TENTANG PENELITIAN ══════════════════ -->
+    <section id="section-tentang" class="page-section">
+
+      <div class="hero-banner" style="background:linear-gradient(120deg,#fb923c,#f97316)">
+        <span class="research-tag"><i class="fa-solid fa-book-open"></i>Penelitian Analisis Sentimen</span>
+        <div class="hero-title">Perbandingan Naive Bayes &amp; SVM</div>
+        <div class="hero-desc">Penelitian ini menganalisis dan membandingkan performa dua algoritma klasifikasi populer, yaitu Naive Bayes (NB) dan Support Vector Machine (SVM), dalam melakukan klasifikasi sentimen pada ulasan pengguna aplikasi Shopee.</div>
+      </div>
+
+      <div class="dash-card mb-3">
+        <div class="card-header-custom">
+          <div class="card-title-row"><i class="fa-solid fa-database"></i>Dataset</div>
+          <div class="card-subtitle">Sumber dan karakteristik data</div>
+        </div>
+        <div class="card-body-pad">
+          <div class="dataset-stat-grid">
+            <div class="ds-box total"><div class="ds-label">Total Ulasan</div><div class="ds-value" id="tt-total">—</div></div>
+            <div class="ds-box pos"><div class="ds-label">Positif</div><div class="ds-value text-green" id="tt-positif">—</div></div>
+            <div class="ds-box neg"><div class="ds-label">Negatif</div><div class="ds-value text-red" id="tt-negatif">—</div></div>
+            <div class="ds-box total"><div class="ds-label">Split Data</div><div class="ds-value" style="font-size:16px">80% : 20%</div></div>
+          </div>
+          <div class="ds-info-line">
+            <strong>Sumber:</strong> Scraping ulasan aplikasi Shopee dari Google Play Store<br/>
+            <strong>Periode:</strong> Juli 2025 - juni 2026 <br/>
+            <strong>Split Data:</strong> 80% Training, 20% Testing
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-card mb-3">
+        <div class="card-header-custom">
+          <div class="card-title-row"><i class="fa-solid fa-diagram-next"></i>Tahap Preprocessing Teks</div>
+          <div class="card-subtitle">Alur pemrosesan data teks sebelum klasifikasi</div>
+        </div>
+        <div class="card-body-pad preprocess-grid">
+          <div class="pp-step"><div class="pp-num">1</div><div><div class="pp-title">Case Folding</div><div class="pp-desc">Mengubah semua teks menjadi huruf kecil untuk konsistensi</div></div></div>
+          <div class="pp-step"><div class="pp-num">2</div><div><div class="pp-title">Cleaning</div><div class="pp-desc">Menghapus tanda baca, angka, URL, emoji, dan karakter khusus</div></div></div>
+          <div class="pp-step"><div class="pp-num">3</div><div><div class="pp-title">Tokenizing</div><div class="pp-desc">Memecah kalimat menjadi token/kata-kata</div></div></div>
+          <div class="pp-step"><div class="pp-num">4</div><div><div class="pp-title">Stopword Removal</div><div class="pp-desc">Menghapus kata-kata umum yang tidak bermakna (yang, di, ke, dll)</div></div></div>
+          <div class="pp-step"><div class="pp-num">5</div><div><div class="pp-title">Stemming</div><div class="pp-desc">Mengubah kata berimbuhan ke bentuk kata dasar</div></div></div>
+          <div class="pp-step"><div class="pp-num">6</div><div><div class="pp-title">TF-IDF Vectorization</div><div class="pp-desc">Mengubah teks menjadi representasi numerik berbasis bobot kata</div></div></div>
+        </div>
+      </div>
+
+      <div class="algo-card nb mb-3">
+        <div class="algo-head">
+          <div class="algo-ico nb"><i class="fa-solid fa-microchip"></i></div>
+          <div><div class="algo-name">Naive Bayes</div><div class="algo-sub">Probabilistic Classifier</div></div>
+        </div>
+        <div class="algo-desc">Naive Bayes adalah algoritma klasifikasi berdasarkan teorema Bayes dengan asumsi independensi antar fitur. Sangat cocok untuk klasifikasi teks karena kesederhanaan dan efisiensinya.</div>
+        <div class="algo-formula">P(C|X) = P(X|C) × P(C) / P(X)</div>
+        <div class="algo-feature"><i class="fa-solid fa-circle-check"></i>Cepat dalam training</div>
+        <div class="algo-feature"><i class="fa-solid fa-circle-check"></i>Tidak memerlukan dataset besar</div>
+        <div class="algo-feature"><i class="fa-solid fa-circle-check"></i>Mudah diimplementasi</div>
+      </div>
+
+      <div class="algo-card svm mb-3">
+        <div class="algo-head">
+          <div class="algo-ico svm"><i class="fa-solid fa-diagram-project"></i></div>
+          <div><div class="algo-name">Support Vector Machine</div><div class="algo-sub">Hyperplane Optimization</div></div>
+        </div>
+        <div class="algo-desc">SVM adalah algoritma yang mencari hyperplane optimal untuk memisahkan kelas data. Efektif untuk data berdimensi tinggi seperti teks dengan representasi TF-IDF.</div>
+        <div class="algo-formula">f(x) = sign(w · x + b)</div>
+        <div class="algo-feature"><i class="fa-solid fa-circle-check"></i>Akurasi tinggi pada data kompleks</div>
+        <div class="algo-feature"><i class="fa-solid fa-circle-check"></i>Efektif di ruang dimensi tinggi</div>
+        <div class="algo-feature"><i class="fa-solid fa-circle-check"></i>Robust terhadap overfitting</div>
+      </div>
+
+      <div class="conclusion-box">
+        <div class="card-title-row" style="margin-bottom:14px"><i class="fa-solid fa-flag-checkered"></i>Kesimpulan Penelitian</div>
+        <p><strong>Naive Bayes</strong> tetap menjadi pilihan yang baik untuk skenario yang membutuhkan waktu training cepat dan resource komputasi terbatas. Pemilihan algoritma sebaiknya disesuaikan dengan kebutuhan dan karakteristik aplikasi yang akan dibangun.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ══════ MODALS ══════ -->
+
+<!-- Modal: Upload Dataset -->
+<div class="modal-overlay d-none" id="modal-upload">
+  <div class="modal-box">
+    <div class="modal-hdr modal-hdr-purple">
+      <span><i class="fa-solid fa-cloud-arrow-up me-2"></i>Upload Dataset</span>
+      <button class="modal-close-btn" data-close="modal-upload"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body-inner">
+      <div class="upload-drop-zone" id="uploadDropZone">
+        <div class="upload-drop-icon"><i class="fa-solid fa-file-csv"></i></div>
+        <div class="upload-drop-title">Seret &amp; lepas file CSV di sini</div>
+        <div class="upload-drop-sub">atau</div>
+        <label class="btn-analyze" style="cursor:pointer;display:inline-block;margin-top:8px">
+          <i class="fa-solid fa-folder-open me-2"></i>Pilih File
+          <input type="file" id="csvFileInput" accept=".csv" style="display:none"/>
+        </label>
+        <div class="upload-drop-hint">Format: CSV dengan kolom <code>ulasan</code> dan <code>label</code></div>
+      </div>
+      <div id="uploadPreviewBox" class="d-none">
+        <div class="upload-file-info" id="uploadFileInfo"></div>
+        <div class="table-responsive mt-3" style="max-height:200px;overflow-y:auto;border-radius:8px;border:1px solid var(--border)">
+          <table class="compare-table" id="uploadPreviewTable">
+            <thead><tr id="uploadPreviewHead"></tr></thead>
+            <tbody id="uploadPreviewBody"></tbody>
+          </table>
+        </div>
+        <button class="btn-analyze w-100 mt-3" id="confirmUploadBtn">
+          <i class="fa-solid fa-check me-2"></i>Konfirmasi Upload
+        </button>
+      </div>
+      <div id="uploadProgress" class="d-none" style="text-align:center;padding:24px">
+        <div class="spinner-ring" style="margin:0 auto 12px"></div>
+        <div style="font-size:13px;color:var(--muted)">Mengupload dan memproses dataset…</div>
+      </div>
+      <div id="uploadSuccess" class="d-none upload-success-box">
+        <i class="fa-solid fa-circle-check"></i>
+        <div class="upload-success-title">Dataset berhasil diupload!</div>
+        <div class="upload-success-sub" id="uploadSuccessMsg"></div>
+        <button class="btn-analyze mt-3" data-close="modal-upload">Tutup &amp; Refresh</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Ganti Password -->
+<div class="modal-overlay d-none" id="modal-account">
+  <div class="modal-box">
+    <div class="modal-hdr modal-hdr-purple">
+      <span><i class="fa-solid fa-user-gear me-2"></i>Akun Saya</span>
+      <button class="modal-close-btn" data-close="modal-account"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body-inner">
+      <div class="account-profile mb-3">
+        <div class="account-avatar"><i class="fa-solid fa-user"></i></div>
+        <div>
+          <div class="account-name">{{ username }}</div>
+          <div class="account-role">Administrator</div>
+        </div>
+      </div>
+      <div class="note-box mb-3">
+        <i class="fa-solid fa-shield-halved me-2"></i>
+        Gunakan password yang kuat (kombinasi huruf, angka, minimal 6 karakter) dan jangan bagikan ke orang lain.
+      </div>
+      <form id="changePasswordForm" autocomplete="off">
+        <div class="pw-field">
+          <label class="login-label">Password Saat Ini</label>
+          <div class="pw-input-wrap">
+            <input type="password" class="login-input pw-input" id="currentPassword" placeholder="Masukkan password saat ini" required/>
+            <button type="button" class="pw-toggle-eye" data-target="currentPassword"><i class="fa-solid fa-eye"></i></button>
+          </div>
+        </div>
+        <div class="pw-field">
+          <label class="login-label">Password Baru</label>
+          <div class="pw-input-wrap">
+            <input type="password" class="login-input pw-input" id="newPassword" placeholder="Minimal 6 karakter" required/>
+            <button type="button" class="pw-toggle-eye" data-target="newPassword"><i class="fa-solid fa-eye"></i></button>
+          </div>
+        </div>
+        <div class="pw-field">
+          <label class="login-label">Konfirmasi Password Baru</label>
+          <div class="pw-input-wrap">
+            <input type="password" class="login-input pw-input" id="confirmPassword" placeholder="Ulangi password baru" required/>
+            <button type="button" class="pw-toggle-eye" data-target="confirmPassword"><i class="fa-solid fa-eye"></i></button>
+          </div>
+        </div>
+        <div id="pwAlertBox" class="d-none"></div>
+        <button type="submit" class="btn-analyze w-100" id="savePasswordBtn">
+          <i class="fa-solid fa-floppy-disk me-2"></i>Simpan Password Baru
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/script.js"></script>
+</body>
+</html>

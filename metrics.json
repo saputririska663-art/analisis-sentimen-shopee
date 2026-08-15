@@ -1,0 +1,31 @@
+{
+  "dataset": {
+    "total": 1672,
+    "positif": 835,
+    "negatif": 837,
+    "train": 1337,
+    "test": 335,
+    "sumber": "Google Play Store",
+    "periode": "Jul 2025 – Jun 2026"
+  },
+  "nb": {
+    "acc": 81.8,
+    "prec": 84.0,
+    "rec": 78.4,
+    "f1": 81.1,
+    "tp": 131,
+    "fn": 36,
+    "fp": 25,
+    "tn": 143
+  },
+  "svm": {
+    "acc": 84.8,
+    "prec": 84.1,
+    "rec": 85.6,
+    "f1": 84.9,
+    "tp": 143,
+    "fn": 24,
+    "fp": 27,
+    "tn": 141
+  }
+}

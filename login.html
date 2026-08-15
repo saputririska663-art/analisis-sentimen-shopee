@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Login — Sentiment Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" href="/static/css/style.css"/>
+<style>
+  body{
+    min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(249,115,22,.18), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(244,63,94,.15), transparent 40%),
+      #fff7ed;
+    padding:20px;
+  }
+  .login-card{
+    width:100%;max-width:400px;
+    background:var(--surface);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow-lg);
+    padding:36px 32px 32px;
+    animation:fadeIn .3s ease;
+  }
+  .login-brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+  .login-brand .brand-icon{width:46px;height:46px;background:linear-gradient(135deg,var(--orange),var(--orange-dk));
+    border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff}
+  .login-brand-title{font-size:16px;font-weight:800;color:var(--text);letter-spacing:-.2px;display:block}
+  .login-brand-sub{font-size:11px;color:var(--muted);display:block}
+  .login-title{font-size:20px;font-weight:800;color:var(--text);margin-bottom:4px}
+  .login-desc{font-size:13px;color:var(--muted);margin-bottom:24px}
+  .login-input{margin-bottom:16px}
+  .login-btn{
+    width:100%;padding:12px;border:none;border-radius:10px;
+    background:linear-gradient(135deg,var(--orange),var(--orange-dk));
+    color:#fff;font-weight:700;font-size:14px;cursor:pointer;
+    transition:opacity .15s;
+  }
+  .login-btn:hover{opacity:.92}
+  .login-error{
+    background:var(--red-l);color:var(--red);font-size:12.5px;font-weight:600;
+    padding:10px 14px;border-radius:10px;margin-bottom:16px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .login-hint{margin-top:20px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="login-card">
+  <div class="login-brand">
+    <div class="brand-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+    <div>
+      <span class="login-brand-title">Sentiment Analytics</span>
+      <span class="login-brand-sub">Shopee Reviews</span>
+    </div>
+  </div>
+
+  <div class="login-title">Masuk ke Dashboard</div>
+  <div class="login-desc">Login untuk mengakses analisis sentimen dan data dashboard.</div>
+
+  {% if error %}
+  <div class="login-error"><i class="fa-solid fa-circle-exclamation"></i>{{ error }}</div>
+  {% endif %}
+
+  <form method="POST" action="{{ url_for('login') }}">
+    <input type="hidden" name="next" value="{{ next }}"/>
+
+    <label class="login-label" for="username">Username</label>
+    <input class="login-input" type="text" id="username" name="username" placeholder="Masukkan username" required autofocus/>
+
+    <label class="login-label" for="password">Password</label>
+    <input class="login-input" type="password" id="password" name="password" placeholder="Masukkan password" required/>
+
+    <button type="submit" class="login-btn"><i class="fa-solid fa-right-to-bracket me-2"></i>Login</button>
+  </form>
+</div>
+
+</body>
+</html>
